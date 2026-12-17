@@ -3,6 +3,7 @@ using BlazorAzureInventory.Components.Inventory;
 using BlazorAzureInventory.Components.Layout;
 using BlazorAzureInventory.Models.Configuration;
 using BlazorAzureInventory.Models.Graph;
+using BlazorAzureInventory.Models.Inventory;
 using Bunit;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
@@ -48,6 +49,23 @@ public class ComponentTests : BunitContext
         Assert.Equal(entries.Count, cut.FindAll("span.masked").Count);
         Assert.All(cut.FindAll("span.masked"), e => Assert.Equal("••••••", e.TextContent));
         Assert.DoesNotContain("Password=", cut.Markup);
+    }
+
+    [Fact]
+    public void ChangesPanel_renders_distinct_changes_with_identical_display_values()
+    {
+        var first = new AzureResourceInfo("id-1", "release-candidate", AzureResourceKind.WebAppSlot,
+            "type", "tenant", "subscription", "group", "location", null, null, new Dictionary<string, string>());
+        var second = first with { Id = "id-2" };
+        var firstConnection = new ConnectionChange("source-1", "app", "target-1", "database", "CONNECTS_TO");
+        var secondConnection = firstConnection with { SourceId = "source-2", TargetId = "target-2" };
+        var changes = new SnapshotDiff(DateTimeOffset.UtcNow, DateTimeOffset.UtcNow,
+            [first, second], [], [], [firstConnection, secondConnection], []);
+
+        var cut = Render<ChangesPanel>(p => p.Add(x => x.Changes, changes));
+
+        Assert.Equal(2, cut.FindAll("tr").Count(row => row.TextContent.Contains("release-candidate")));
+        Assert.Equal(2, cut.FindAll("tr").Count(row => row.TextContent.Contains("database")));
     }
 
     [Fact]

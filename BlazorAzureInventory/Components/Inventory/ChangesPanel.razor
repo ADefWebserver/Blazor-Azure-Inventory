@@ -50,5 +50,12 @@ else
             .ToList();
     }
 
-    private sealed record Row(string Change, string Name, string Kind, string Details, BadgeStyle Style);
+    private sealed class Row(string change, string name, string kind, string details, BadgeStyle style)
+    {
+        public string Change { get; } = change;
+        public string Name { get; } = name;
+        public string Kind { get; } = kind;
+        public string Details { get; } = details;
+        public BadgeStyle Style { get; } = style;
+    }
 }
